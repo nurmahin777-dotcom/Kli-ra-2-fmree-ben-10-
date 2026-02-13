@@ -1,0 +1,103 @@
+<script>
+const loader = document.getElementById('loader');
+const resultVideo = document.getElementById('resultVideo');
+const dlBtn = document.getElementById('dlBtn');
+const galleryGrid = document.getElementById('galleryGrid');
+const emptyMsg = document.getElementById('emptyMsg');
+
+let currentUrl = '';
+
+function switchTab(tabName) {
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+if (tabName === 'creator') {
+document.querySelector('.tabs .tab:nth-child(1)').classList.add('active');
+creatorTab.style.display = 'block';
+galleryTab.style.display = 'none';
+} else {
+document.querySelector('.tabs .tab:nth-child(2)').classList.add('active');
+creatorTab.style.display = 'none';
+galleryTab.style.display = 'block';
+loadHistory();
+}
+}
+
+function generateArt() {
+
+const prompt = document.getElementById('prompt').value.trim();
+if (!prompt) return alert("Please type a prompt!");
+
+loader.style.display = 'block';
+resultVideo.style.display = 'none';
+dlBtn.style.display = 'none';
+
+// 🔥 DEMO GENERATION TIME
+setTimeout(() => {
+
+const demoVideo = "https://www.w3schools.com/html/mov_bbb.mp4";
+
+loader.style.display = 'none';
+
+resultVideo.src = demoVideo;
+resultVideo.load();
+resultVideo.style.display = 'block';
+
+dlBtn.style.display = 'inline-block';
+
+currentUrl = demoVideo;
+
+saveToHistory(demoVideo, prompt);
+
+}, 15000);
+
+}
+
+function downloadCurrent() {
+if(!currentUrl) return;
+const link = document.createElement('a');
+link.href = currentUrl;
+link.download = 'AI-Video-' + Date.now();
+link.click();
+}
+
+function saveToHistory(url, prompt) {
+let history = JSON.parse(localStorage.getItem('xhistory')) || [];
+history.unshift({ url: url, prompt: prompt });
+if (history.length > 20) history.pop();
+localStorage.setItem('xhistory', JSON.stringify(history));
+}
+
+function loadHistory() {
+
+let history = JSON.parse(localStorage.getItem('xhistory')) || [];
+galleryGrid.innerHTML = '';
+
+if (history.length === 0) {
+emptyMsg.style.display = 'block';
+return;
+}
+
+emptyMsg.style.display = 'none';
+
+history.forEach(item => {
+
+const div = document.createElement('div');
+div.className = 'gallery-item';
+
+div.innerHTML = `
+<video src="${item.url}" onclick="viewVideo('${item.url}')" muted></video>
+`;
+
+galleryGrid.appendChild(div);
+
+});
+}
+
+function viewVideo(url) {
+switchTab('creator');
+resultVideo.src = url;
+resultVideo.style.display = 'block';
+currentUrl = url;
+dlBtn.style.display = 'inline-block';
+}
+</script>
